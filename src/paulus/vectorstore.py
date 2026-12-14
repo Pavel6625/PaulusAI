@@ -48,7 +48,9 @@ def init():
         config.ensure_dirs()
         _get_collection()
     except Exception as e:
+        from . import error_alerts
         AVAILABLE = False
+        error_alerts.report("vectorstore_error")
         print(f"[vectorstore] embeddings unavailable, using keyword fallback: {e}")
     return AVAILABLE
 

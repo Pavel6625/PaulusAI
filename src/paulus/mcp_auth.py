@@ -230,6 +230,8 @@ def main(argv=None):
     try:
         count = asyncio.run(login(server, conf))
     except (KeyboardInterrupt, Exception) as e:
+        from . import security
+        security.audit("mcp_login_error", server)
         while getattr(e, "exceptions", None):              # anyio's exception groups
             e = e.exceptions[0]
         print("\ncancelled" if isinstance(e, (KeyboardInterrupt, EOFError))

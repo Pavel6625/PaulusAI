@@ -171,6 +171,7 @@ def fire_due(notify):
             status = 'done'
         except Exception as exc:
             result, status = str(exc), 'failed'
+            security.audit("timer_dispatch_error", f"#{row['id']}")
         with _store() as db:
             db.execute("UPDATE timers SET status = ?, last_result = ? WHERE id = ?",
                        ('scheduled' if row['cron'] else status, result, row['id']))

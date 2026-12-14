@@ -203,6 +203,7 @@ def _index(fact, user_id=None):
         try:
             vectorstore.upsert(fact["id"], fact["fact"], user_id=user_id)
         except Exception as e:
+            security.audit("memory_index_error", "upsert")
             print(f"[memory] index upsert failed: {e}")
 
 
@@ -211,6 +212,7 @@ def _deindex(ids, user_id=None):
         try:
             vectorstore.delete(ids, user_id=user_id)
         except Exception as e:
+            security.audit("memory_index_error", "delete")
             print(f"[memory] index delete failed: {e}")
 
 
@@ -276,6 +278,7 @@ def _reconcile(new_fact, facts, confidence, provenance, user_id):
         action = verdict.get("action")
         target = {f["id"]: f for f in facts if "id" in f}.get(verdict.get("id"))
     except Exception as e:
+        security.audit("memory_reconcile_error", "fallback")
         print(f"[memory] reconcile failed, storing as new: {e}")
         return None
     if target is None:
@@ -364,6 +367,7 @@ def _ensure_index(facts, user_id=None):
             for f in facts:
                 vectorstore.upsert(f["id"], f["fact"], user_id=user_id)
     except Exception as e:
+        security.audit("memory_index_error", "reindex")
         print(f"[memory] reindex failed: {e}")
 
 
@@ -382,6 +386,7 @@ def search_facts(query, k=None, user_id=None):
             if hits:
                 return hits
         except Exception as e:
+            security.audit("memory_query_error", "keyword_fallback")
             print(f"[memory] semantic query failed, falling back: {e}")
     return _keyword_search(query, facts, k)
 

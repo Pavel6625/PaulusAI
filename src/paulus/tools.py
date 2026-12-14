@@ -550,4 +550,5 @@ def execute(name, tool_input, user_id=None):
 
         return f"Unknown tool: {name}", True
     except Exception as e:
+        security.audit("tool_error", name)
         return f"Tool error: {e}", True

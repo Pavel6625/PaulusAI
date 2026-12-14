@@ -169,7 +169,7 @@ class GatewayRunner:
                 try:
                     await sink.discard()
                 except Exception:
-                    pass
+                    security.audit("gateway_discard_error", source.platform)
             note = (
                 "Sorry — I couldn't process that image. The model it was sent "
                 "to may not be vision-capable; set DP_CORE_MODEL (or "
@@ -844,11 +844,11 @@ class GatewayRunner:
                 pass
             self._idle_task = None
 
-        for adapter in self._adapters.values():
+        for name, adapter in self._adapters.items():
             try:
                 await adapter.stop()
             except Exception:
-                pass
+                security.audit("gateway_stop_error", name)
 
         # Usage still being priced (OpenRouter's generation data lags the
         # reply) must reach the billing service before the process exits.

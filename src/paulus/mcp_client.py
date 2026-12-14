@@ -244,6 +244,8 @@ async def _serve(srv):
             srv.ready.set()
             await srv.stop.wait()
     except BaseException as e:      # anyio raises groups; CancelledError at exit
+        from . import error_alerts
+        error_alerts.report("mcp_connection_error")
         srv.error = srv.error or _reason(e)
         if not srv.ready.is_set():
             srv.ready.set()
@@ -375,6 +377,8 @@ def _offered_to(srv, user_id):
     try:
         from .gateway.runner import get_runner
     except Exception:
+        from . import error_alerts
+        error_alerts.report("mcp_authorization_error")
         return False
     runner = get_runner()
     return runner is not None and runner.can_request_approval(user_id)

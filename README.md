@@ -109,6 +109,14 @@ $EDITOR .env        # set DP_CORE_MODEL and your provider API key
 
 Key settings (see [.env.example](.env.example) for the full list):
 
+When all three AgentMail variables are set, handled tool errors and service
+failures queue administrator emails via AgentMail SMTP (port 465, implicit TLS).
+Sending runs in a bounded background queue with a 5-second SMTP timeout, so it
+does not delay replies. Alerts include only an error category and code location;
+exception messages, traceback source lines, user content, and credentials are
+excluded. Delivery failures are printed locally without those details. The
+Python AgentMail package is not required for SMTP alerts.
+
 | Variable                | Default                        | Purpose                                                        |
 |-------------------------|--------------------------------|----------------------------------------------------------------|
 | `DP_CORE_MODEL`         | `anthropic/claude-sonnet-4-6`  | Any LiteLLM model string, e.g. `openrouter/anthropic/claude-sonnet-4-6` |
@@ -117,6 +125,9 @@ Key settings (see [.env.example](.env.example) for the full list):
 | `DP_ROUTER_COST_TIER`   | (unset = router default)       | `low` \| `medium` \| `high`; also `DP_ROUTER_MODELS` / `DP_ROUTER_EXCLUDED` to steer the pool |
 | `DP_UTILITY_MODEL`      | (unset = `DP_CORE_MODEL`)      | Pinned model for internal jobs (consolidation, fact reconciliation, idle check-ins); never routed |
 | `DP_DATA_DIR`           | `~/.local/share/paulus`        | Where memory, audit log, vector index, workspace are written   |
+| `DP_ADMIN_EMAIL`        | (unset = alerts disabled)      | Administrator email for error alerts; also set `AGENTMAIL_INBOX_ID` and `AGENTMAIL_API_KEY` |
+| `AGENTMAIL_INBOX_ID`    | —                              | AgentMail inbox address used as the SMTP username and From address |
+| `AGENTMAIL_API_KEY`     | —                              | AgentMail API key used as the SMTP password                     |
 | `DP_SANDBOX`            | `local`                        | `local` \| `docker` \| `ssh`                                   |
 | `DP_UNATTENDED_POLICY`  | `deny`                         | High-impact action when nobody is reachable to approve         |
 | `DP_GATEWAY_APPROVALS`  | `1`                            | Ask reachable users to approve high-impact actions in chat     |

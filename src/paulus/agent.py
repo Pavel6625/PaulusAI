@@ -154,6 +154,7 @@ def _execute(name, tool_input, user_id, model, review, cancel):
     except Cancelled:
         raise
     except Exception as e:
+        security.audit("orchestration_tool_error", name)
         return f"Tool error: {e}", True
 
 
@@ -167,6 +168,7 @@ def _toolset(name, tool_input, user_id, enabled):
         result, is_error, server, new = tools.enable_toolset(tool_input, user_id, enabled)
         return result, is_error, (server, new) if server else None
     except Exception as e:
+        security.audit("toolset_error", name)
         return f"Tool error: {e}", True, None
 
 
@@ -344,6 +346,8 @@ def _run_tool_loop(system, messages, user_id=None, on_delta=None, model=None,
             else:
                 result, is_error = _execute(b.name, b.input, user_id, model,
                                             review, cancel)
+            if is_error:
+                security.audit("tool_result_error", b.name)
             if review is not None:
                 review.actions.append((b.name, b.input, cleared))
             if tools_used is not None:
@@ -396,8 +400,8 @@ def _ingest_documents(owner_text, documents, user_id=None):
         try:
             tools._sbx.write_file(f"inbox/{name}", content, user_id=user_id)
             saved = f", saved to inbox/{name}"
-        except Exception as exc:
-            security.audit("document_save_error", f"{name}: {exc}")
+        except Exception:
+            security.audit("document_save_error", name)
             saved = ""
         parts.append(f"[Owner sent a document: {name} ({len(content)} chars){saved}]")
         parts.append(security.wrap_untrusted(f"document:{name}", content))

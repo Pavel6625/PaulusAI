@@ -278,3 +278,6 @@ def audit(event, detail):
     line = f"{ts}\t{event}\t{detail}\n"
     with _audit_lock, open(config.AUDIT_LOG, "a", encoding="utf-8") as f:
         f.write(line)
+    if "_error" in event:
+        from . import error_alerts
+        error_alerts.report(event)

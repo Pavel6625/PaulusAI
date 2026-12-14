@@ -62,6 +62,10 @@ def run() -> None:
         asyncio.run(_main())
     except KeyboardInterrupt:
         pass
+    except Exception:
+        from . import security
+        security.audit("gateway_fatal_error", "gateway_main.run")
+        raise
 
 
 if __name__ == "__main__":

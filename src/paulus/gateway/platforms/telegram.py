@@ -595,7 +595,7 @@ class TelegramAdapter(BasePlatformAdapter):
         try:
             await self._app.bot.send_chat_action(chat_id=source.chat_id, action="typing")
         except Exception:
-            pass
+            security.audit("telegram_typing_error", source.platform)
 
     # ------------------------------------------------------------------
     # Helpers
@@ -741,7 +741,7 @@ class _StreamSink:
                     message_id=self._message.message_id,
                 )
             except Exception:
-                pass
+                security.audit("telegram_delete_error", self._source.platform)
 
 
 def _clip(text: str, limit: int = _TELEGRAM_MSG_LIMIT) -> str:

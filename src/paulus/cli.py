@@ -21,8 +21,13 @@ from . import affect, agent, config, mcp_client, memory, skills, tasks, vectorst
 
 
 def main():
-    config.ensure_dirs()
-    vectorstore.init()  # bring up embeddings, or fall back to keyword search
+    try:
+        config.ensure_dirs()
+        vectorstore.init()  # bring up embeddings, or fall back to keyword search
+    except Exception:
+        from . import security
+        security.audit("cli_init_error", "main")
+        raise
     mcp_client.init()   # connect configured MCP servers (none = no MCP tools)
     print("PaulusAI. Type a message, or /quit to exit.")
     print(f"permission mode: {config.PERMISSION_MODE}  (/auto to toggle)\n")
@@ -71,7 +76,12 @@ def main():
             print(mcp_client.status())
             continue
 
-        print(f"\ndp> {agent.respond(text)}\n")
+        try:
+            print(f"\ndp> {agent.respond(text)}\n")
+        except Exception:
+            from . import security
+            security.audit("cli_turn_error", "main")
+            raise
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 
 import litellm
 
-from . import billing, config
+from . import billing, config, error_alerts
 
 litellm.suppress_debug_info = True
 
@@ -336,6 +336,7 @@ def _completion(model, **kwargs):
                                   **config.model_credentials(model),
                                   **_router_options(model)), model
     except Exception as e:
+        error_alerts.report("llm_error")
         if model != config.ROUTER_MODEL or model == config.CORE_MODEL:
             raise
         print(f"[llm] router {model} failed, falling back to "
